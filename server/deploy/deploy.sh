@@ -16,7 +16,6 @@ SSH="ssh -i $KEY"
 echo "▸ Sync frontend (root, css/, js/, images/) → $HOST:$REMOTE"
 rsync -rlD --delete-after \
   --rsync-path='sudo rsync' \
-  --chown=www-data:www-data \
   -e "$SSH" \
   --include='/index.html' \
   --include='/css/***' \
@@ -28,7 +27,6 @@ rsync -rlD --delete-after \
 echo "▸ Sync Django source (server/) → $HOST:$REMOTE/server/"
 rsync -rlD \
   --rsync-path='sudo rsync' \
-  --chown=www-data:www-data \
   --exclude='__pycache__' \
   --exclude='db.sqlite3' \
   --exclude='media' \

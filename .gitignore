@@ -20,3 +20,6 @@ Thumbs.db
 # Local env
 .env
 *.local
+
+# Source PDFs (uploaded via admin, not tracked in repo)
+files/

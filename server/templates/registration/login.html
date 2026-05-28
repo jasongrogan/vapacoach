@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coach Login — VAPA Coach</title>
+  <link rel="icon" type="image/jpeg" href="/images/vapa-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/vapa.css" />
+</head>
+<body>
+  <main class="members-shell">
+    <div class="members-card">
+      <h1>Coach Login</h1>
+      <p class="sub">VAPA accredited coaches — sign in for the private resources library.</p>
+
+      {% if form.non_field_errors %}
+        <div class="form-error">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+      {% if next and not form.errors %}
+        <div class="form-error">Please sign in to access that page.</div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-row">
+          <label for="id_username">Username</label>
+          <input type="text" name="username" id="id_username" autocomplete="username" required>
+        </div>
+        <div class="form-row">
+          <label for="id_password">Password</label>
+          <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Sign in</button>
+          <a href="/" class="logout-link">Back to site</a>
+        </div>
+      </form>
+
+      <p class="helper">Not yet a VAPA coach? <a href="/#pathway">See the coaching pathway</a> or <a href="mailto:coach@vapacoach.au">email us</a>.</p>
+    </div>
+  </main>
+</body>
+</html>

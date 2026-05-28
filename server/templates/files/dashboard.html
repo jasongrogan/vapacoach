@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coach Dashboard — VAPA Coach</title>
+  <link rel="icon" type="image/jpeg" href="/images/vapa-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/vapa.css" />
+</head>
+<body>
+  <nav id="navbar" class="scrolled">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">
+        <div class="logo-target"><span></span><span></span><span></span></div>
+        <div class="logo-text"><strong>VAPA</strong><em>COACH</em></div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/">Public site</a></li>
+        {% if user.is_staff %}<li><a href="/admin/">Admin</a></li>{% endif %}
+        <li>
+          <form method="post" action="{% url 'logout' %}" style="display:inline">
+            {% csrf_token %}
+            <button type="submit" class="logout-link" style="background:none;border:none;cursor:pointer;font-family:inherit;font-size:inherit">Sign out</button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="dash">
+    <div class="dash-header">
+      <div>
+        <div class="section-label">Members Area</div>
+        <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
+      </div>
+      <div class="meta">
+        Signed in as <strong>{{ user.username }}</strong>
+        {% if user.is_staff %} · <a href="/admin/" style="color:var(--blue-light)">Manage files & users →</a>{% endif %}
+      </div>
+    </div>
+
+    <div class="dash-body">
+      {% if files %}
+        <table class="file-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Visibility</th>
+              <th>Size</th>
+              <th>Uploaded</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in files %}
+              <tr>
+                <td><strong>{{ f.title }}</strong>{% if f.description %}<br><span style="color:var(--text-dim);font-size:0.875rem">{{ f.description|truncatechars:90 }}</span>{% endif %}</td>
+                <td>{% if f.category %}<span class="cat-badge">{{ f.category.name }}</span>{% else %}—{% endif %}</td>
+                <td>{{ f.get_visibility_display }}</td>
+                <td>{{ f.size_display }}</td>
+                <td>{{ f.uploaded_at|date:"d M Y" }}</td>
+                <td><a href="{% url 'member_file_download' f.pk %}">Download ↓</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state">
+          <p>No files have been published yet.</p>
+          {% if user.is_staff %}<p style="margin-top:12px"><a href="/admin/files/coachfile/add/" class="btn btn-primary" style="margin-top:16px">Upload first file</a></p>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+</body>
+</html>

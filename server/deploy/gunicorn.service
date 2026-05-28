@@ -1,0 +1,22 @@
+[Unit]
+Description=VAPA Coach gunicorn (Django)
+After=network.target
+
+[Service]
+Type=notify
+User=www-data
+Group=www-data
+RuntimeDirectory=vapacoach
+WorkingDirectory=/opt/vapacoach/server
+EnvironmentFile=-/etc/vapa/env
+ExecStart=/opt/vapacoach/.venv/bin/gunicorn \
+    --workers 3 \
+    --bind unix:/run/vapacoach/gunicorn.sock \
+    --access-logfile - \
+    --error-logfile - \
+    vapa_site.wsgi:application
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

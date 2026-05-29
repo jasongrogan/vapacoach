@@ -197,6 +197,130 @@
 }
 .resources-cta { text-align: center; }
 
+/* ISSF COACH APP SECTION */
+.app-hero {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 48px;
+  align-items: center;
+  margin-top: 32px;
+}
+@media (max-width: 900px) {
+  .app-hero { grid-template-columns: 1fr; }
+  .app-hero-phone { order: -1; justify-self: center; }
+}
+.app-hero-text h3 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  color: var(--white);
+  margin: 18px 0 14px;
+  line-height: 1.15;
+}
+.app-hero-text p { color: var(--text-muted); font-size: 1.05rem; margin-bottom: 24px; }
+
+.app-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: rgba(245,184,0,0.12);
+  border: 1px solid rgba(245,184,0,0.4);
+  color: var(--gold-light);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  border-radius: 999px;
+}
+.app-badge svg { color: var(--gold); animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:.4 } }
+
+.app-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn.disabled, .btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+/* Phone mockup */
+.app-hero-phone { display: flex; justify-content: center; }
+.phone-frame {
+  width: 260px;
+  height: 540px;
+  background: linear-gradient(160deg, #1a2238 0%, #0a0f1c 100%);
+  border-radius: 38px;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow:
+    0 0 0 4px rgba(255,255,255,0.04),
+    0 30px 80px rgba(0,0,0,0.6),
+    0 0 60px rgba(26,111,255,0.18);
+  padding: 16px 12px;
+  position: relative;
+  overflow: hidden;
+}
+.phone-notch {
+  width: 80px; height: 18px;
+  background: #000;
+  border-radius: 0 0 14px 14px;
+  margin: 0 auto 12px;
+}
+.phone-screen { display: flex; flex-direction: column; gap: 10px; padding: 0 4px; }
+.phone-statbar {
+  display: flex; justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  padding: 0 4px;
+}
+.phone-app-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 1.3rem;
+  color: var(--white);
+  margin: 10px 0 6px;
+  letter-spacing: 0.04em;
+}
+.phone-card {
+  background: rgba(26,111,255,0.12);
+  border: 1px solid rgba(26,111,255,0.35);
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: var(--text);
+}
+.phone-card-dim {
+  background: rgba(255,255,255,0.03);
+  border-color: rgba(255,255,255,0.06);
+  color: var(--text-muted);
+}
+.phone-card-row {
+  display: flex; justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.phone-card-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1rem;
+  color: var(--white);
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+.phone-card-dim .phone-card-title { color: var(--text); }
+.phone-card-meta { font-size: 0.78rem; color: var(--text-muted); }
+.phone-pill {
+  background: var(--green);
+  color: #000;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
 /* CONTACT */
 .contact-grid {
   display: grid;

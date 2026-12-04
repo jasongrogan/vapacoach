@@ -153,6 +153,27 @@ JAZZMIN_SETTINGS = {
     'welcome_sign': 'VAPA Coach administration',
     'copyright': 'VAPA Inc.',
     'show_ui_builder': False,
+    # All-coaches dashboard + reports, reachable from inside the admin.
+    'topmenu_links': [
+        {'name': 'Coaching Dashboard', 'url': 'coaching_dashboard',
+         'icon': 'fas fa-chart-line',
+         'permissions': ['coaching.view_coachingsession']},
+    ],
+    'custom_links': {
+        'coaching': [
+            {'name': 'Dashboard (all coaches)', 'url': 'coaching_dashboard',
+             'icon': 'fas fa-chart-line',
+             'permissions': ['coaching.view_coachingsession']},
+            {'name': 'Export sessions CSV', 'url': 'coaching_export_csv',
+             'icon': 'fas fa-file-csv',
+             'permissions': ['coaching.view_coachingsession']},
+        ],
+    },
+    'icons': {
+        'coaching.CoachingSession': 'fas fa-clipboard-list',
+        'coaching.CoachProfile': 'fas fa-user-tie',
+        'coaching.SessionAttendee': 'fas fa-users',
+    },
 }
 
 # Django REST Framework (VAPA Coach app API) — token auth only, no CORS.

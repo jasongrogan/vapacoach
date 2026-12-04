@@ -1,36 +1,109 @@
 {% extends "admin/base_site.html" %}
+{% load static %}
 {% block title %}Coaching Dashboard — VAPA Coach{% endblock %}
 {% block content %}
-<style>
-  .bar-row{display:flex;align-items:center;gap:8px;margin:4px 0}
-  .bar-label{width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .bar{background:#2d6cdf;height:16px;border-radius:2px}
-  .tiles{display:flex;gap:24px;margin:16px 0}
-  .tile{padding:12px 20px;border:1px solid #ccc;border-radius:6px}
-  .tile b{display:block;font-size:1.8em}
-</style>
+{% include "coaching/_dash_style.html" %}
+<div class="vd">
 <h1>Head of Coaching Dashboard</h1>
-<form method="get">
-  From <input type="date" name="from" value="{{ from }}">
-  To <input type="date" name="to" value="{{ to }}">
-  <button type="submit">Filter</button>
-  <a href="{% url 'coaching_export_csv' %}?from={{ from|urlencode }}&to={{ to|urlencode }}">Export CSV</a>
+<p class="printonly">VAPA coaching report{% if from or to %} — {{ from|default:"start" }} to {{ to|default:"present" }}{% else %} — all dates{% endif %}</p>
+<form method="get" class="toolbar">
+  <label>From <input type="date" name="from" value="{{ from }}"></label>
+  <label>To <input type="date" name="to" value="{{ to }}"></label>
+  <button type="submit" class="btn">Filter</button>
+  <a class="btn alt" href="{% url 'coaching_export_csv' %}?from={{ from|urlencode }}&amp;to={{ to|urlencode }}">Export CSV</a>
+  <button type="button" class="btn alt" onclick="window.print()">Print report</button>
 </form>
+
 <div class="tiles">
   <div class="tile"><b>{{ total_sessions }}</b>Sessions</div>
   <div class="tile"><b>{{ total_attendees }}</b>Attendees</div>
   <div class="tile"><b>{{ total_hours }}</b>Coaching hours</div>
+  <div class="tile"><b>{{ active_coaches }}</b>Active coaches</div>
+  <div class="tile"><b>{{ avg_attendees }}</b>Avg attendees / session</div>
+  <div class="tile"><b>{{ avg_minutes }}</b>Avg session (min)</div>
 </div>
-<h2>By coach</h2>
-{% for r in by_coach %}
-<div class="bar-row"><span class="bar-label">{{ r.label }}</span>
-  <span class="bar" style="width:{{ r.pct }}%;min-width:2px"></span>
-  <span>{{ r.sessions }} sessions, {{ r.attendees }} attendees, {{ r.hours }} h</span></div>
-{% empty %}<p>No sessions.</p>{% endfor %}
-<h2>By coaching type</h2>
-{% for r in by_type %}
-<div class="bar-row"><span class="bar-label">{{ r.label }}</span>
-  <span class="bar" style="width:{{ r.pct }}%;min-width:2px"></span>
-  <span>{{ r.sessions }} sessions, {{ r.attendees }} attendees, {{ r.hours }} h</span></div>
-{% empty %}<p>No sessions.</p>{% endfor %}
+
+<div class="charts">
+  <section class="card">
+    <h2>Sessions per month</h2>
+    <div class="chartbox"><canvas id="chart-months" role="img" aria-label="Sessions and hours per month"></canvas></div>
+    <table class="data"><caption>Sessions per month</caption>
+      <thead><tr><th>Month</th><th class="num">Sessions</th><th class="num">Hours</th></tr></thead>
+      <tbody>{% for r in by_month %}<tr><td>{{ r.month }}</td><td class="num">{{ r.sessions }}</td><td class="num">{{ r.hours }}</td></tr>
+      {% empty %}<tr><td colspan="3">No sessions.</td></tr>{% endfor %}</tbody></table>
+  </section>
+  <section class="card">
+    <h2>By coaching type</h2>
+    <div class="chartbox"><canvas id="chart-types" role="img" aria-label="Sessions by coaching type"></canvas></div>
+    <table class="data"><caption>By coaching type</caption>
+      <thead><tr><th>Type</th><th class="num">Sessions</th><th class="num">Attendees</th><th class="num">Hours</th></tr></thead>
+      <tbody>{% for r in by_type %}<tr><td>{{ r.label }}</td><td class="num">{{ r.sessions }}</td><td class="num">{{ r.attendees }}</td><td class="num">{{ r.hours }}</td></tr>
+      {% empty %}<tr><td colspan="4">No sessions.</td></tr>{% endfor %}</tbody></table>
+  </section>
+  <section class="card">
+    <h2>By coach</h2>
+    <div class="chartbox"><canvas id="chart-coaches" role="img" aria-label="Sessions by coach"></canvas></div>
+    <table class="data"><caption>By coach (select a name for detail)</caption>
+      <thead><tr><th>Coach</th><th class="num">Sessions</th><th class="num">Attendees</th><th class="num">Hours</th></tr></thead>
+      <tbody>{% for r in by_coach %}<tr><td>{% if r.url %}<a href="{{ r.url }}?from={{ from|urlencode }}&amp;to={{ to|urlencode }}">{{ r.label }}</a>{% else %}{{ r.label }}{% endif %}</td><td class="num">{{ r.sessions }}</td><td class="num">{{ r.attendees }}</td><td class="num">{{ r.hours }}</td></tr>
+      {% empty %}<tr><td colspan="4">No sessions.</td></tr>{% endfor %}</tbody></table>
+  </section>
+  <section class="card">
+    <h2>By skill level</h2>
+    <div class="chartbox"><canvas id="chart-skills" role="img" aria-label="Sessions by skill level"></canvas></div>
+    <table class="data"><caption>By skill level</caption>
+      <thead><tr><th>Skill</th><th class="num">Sessions</th><th class="num">Attendees</th><th class="num">Hours</th></tr></thead>
+      <tbody>{% for r in by_skill %}<tr><td>{{ r.label }}</td><td class="num">{{ r.sessions }}</td><td class="num">{{ r.attendees }}</td><td class="num">{{ r.hours }}</td></tr>
+      {% empty %}<tr><td colspan="4">No sessions.</td></tr>{% endfor %}</tbody></table>
+  </section>
+</div>
+</div>
+
+{{ charts|json_script:"chart-data" }}
+<script src="{% static 'coaching/chart.umd.min.js' %}"></script>
+<script>
+(function () {
+  if (typeof Chart === 'undefined') return;
+  var d = JSON.parse(document.getElementById('chart-data').textContent);
+  var NAVY = '#1f3a5f', GOLD = '#b8923a';
+  var PALETTE = ['#1f3a5f', '#b8923a', '#5b7c99', '#8c6d2c', '#7f9bb5', '#d4b46a', '#3d5a80', '#a3a8b0'];
+  Chart.defaults.font.family = 'inherit';
+  Chart.defaults.animation = false;
+
+  new Chart(document.getElementById('chart-months'), {
+    data: {
+      labels: d.months.labels,
+      datasets: [
+        {type: 'bar', label: 'Sessions', data: d.months.sessions, backgroundColor: NAVY, yAxisID: 'y'},
+        {type: 'line', label: 'Hours', data: d.months.hours, borderColor: GOLD, backgroundColor: GOLD, tension: .25, yAxisID: 'y1'}
+      ]
+    },
+    options: {maintainAspectRatio: false, scales: {
+      y: {beginAtZero: true, title: {display: true, text: 'Sessions'}, ticks: {precision: 0}},
+      y1: {beginAtZero: true, position: 'right', grid: {drawOnChartArea: false}, title: {display: true, text: 'Hours'}}
+    }}
+  });
+  function doughnut(id, block) {
+    new Chart(document.getElementById(id), {
+      type: 'doughnut',
+      data: {labels: block.labels, datasets: [{data: block.sessions, backgroundColor: PALETTE}]},
+      options: {maintainAspectRatio: false, plugins: {legend: {position: 'right'}}}
+    });
+  }
+  doughnut('chart-types', d.types);
+  doughnut('chart-skills', d.skills);
+  new Chart(document.getElementById('chart-coaches'), {
+    type: 'bar',
+    data: {labels: d.coaches.labels, datasets: [{label: 'Sessions', data: d.coaches.sessions, backgroundColor: NAVY}]},
+    options: {indexAxis: 'y', maintainAspectRatio: false, plugins: {legend: {display: false}},
+      scales: {x: {beginAtZero: true, ticks: {precision: 0}}},
+      onClick: function (e, els) {
+        if (!els.length) return;
+        var name = d.coaches.labels[els[0].index];
+        window.location.href = '{% url "coaching_dashboard" %}coach/' + encodeURIComponent(name) + '/' + window.location.search;
+      },
+      onHover: function (e, els) { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; }}
+  });
+})();
+</script>
 {% endblock %}

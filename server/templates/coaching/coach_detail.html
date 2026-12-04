@@ -1,0 +1,76 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block title %}{{ coach.username }} — Coaching detail{% endblock %}
+{% block content %}
+{% include "coaching/_dash_style.html" %}
+<div class="vd">
+<h1>{{ coach.username }}</h1>
+<p class="meta">
+  Club: {{ profile.club|default:"—" }} &middot; TPA coach ID: {{ profile.tpa_coach_id|default:"—" }}
+  {% if coach.get_full_name %}&middot; {{ coach.get_full_name }}{% endif %}
+</p>
+<p class="printonly">VAPA coaching report{% if from or to %} — {{ from|default:"start" }} to {{ to|default:"present" }}{% else %} — all dates{% endif %}</p>
+<div class="toolbar">
+  <a class="btn alt" href="{% url 'coaching_dashboard' %}?from={{ from|urlencode }}&amp;to={{ to|urlencode }}">&larr; Back to dashboard</a>
+  <button type="button" class="btn alt" onclick="window.print()">Print report</button>
+</div>
+
+<div class="tiles">
+  <div class="tile"><b>{{ total_sessions }}</b>Sessions</div>
+  <div class="tile"><b>{{ total_attendees }}</b>Attendees</div>
+  <div class="tile"><b>{{ total_hours }}</b>Coaching hours</div>
+  <div class="tile"><b>{{ avg_attendees }}</b>Avg attendees / session</div>
+  <div class="tile"><b>{{ avg_minutes }}</b>Avg session (min)</div>
+</div>
+
+<div class="charts">
+  <section class="card">
+    <h2>Sessions per month</h2>
+    <div class="chartbox"><canvas id="chart-months" role="img" aria-label="Sessions and hours per month"></canvas></div>
+    <table class="data"><caption>Sessions per month</caption>
+      <thead><tr><th>Month</th><th class="num">Sessions</th><th class="num">Hours</th></tr></thead>
+      <tbody>{% for r in by_month %}<tr><td>{{ r.month }}</td><td class="num">{{ r.sessions }}</td><td class="num">{{ r.hours }}</td></tr>
+      {% empty %}<tr><td colspan="3">No sessions.</td></tr>{% endfor %}</tbody></table>
+  </section>
+  <section class="card">
+    <h2>By coaching type</h2>
+    <table class="data"><caption>By coaching type</caption>
+      <thead><tr><th>Type</th><th class="num">Sessions</th><th class="num">Attendees</th><th class="num">Hours</th></tr></thead>
+      <tbody>{% for r in by_type %}<tr><td>{{ r.label }}</td><td class="num">{{ r.sessions }}</td><td class="num">{{ r.attendees }}</td><td class="num">{{ r.hours }}</td></tr>
+      {% empty %}<tr><td colspan="4">No sessions.</td></tr>{% endfor %}</tbody></table>
+  </section>
+</div>
+
+<h2>Most recent sessions (up to 25)</h2>
+<table class="data">
+  <thead><tr><th>Date</th><th>Type</th><th>Skill</th><th class="num">Min</th><th>Location</th><th class="num">Attendees</th><th>Topics</th></tr></thead>
+  <tbody>{% for s in recent %}<tr><td>{{ s.date|date:"Y-m-d H:i" }}</td><td>{{ s.coaching_type }}</td><td>{{ s.skill_level }}</td><td class="num">{{ s.duration_minutes }}</td><td>{{ s.location }}</td><td class="num">{{ s.attendee_count }}</td><td>{{ s.topics }}</td></tr>
+  {% empty %}<tr><td colspan="7">No sessions.</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+
+{{ charts|json_script:"chart-data" }}
+<script src="{% static 'coaching/chart.umd.min.js' %}"></script>
+<script>
+(function () {
+  if (typeof Chart === 'undefined') return;
+  var d = JSON.parse(document.getElementById('chart-data').textContent);
+  var NAVY = '#1f3a5f', GOLD = '#b8923a';
+  Chart.defaults.font.family = 'inherit';
+  Chart.defaults.animation = false;
+  new Chart(document.getElementById('chart-months'), {
+    data: {
+      labels: d.months.labels,
+      datasets: [
+        {type: 'bar', label: 'Sessions', data: d.months.sessions, backgroundColor: NAVY, yAxisID: 'y'},
+        {type: 'line', label: 'Hours', data: d.months.hours, borderColor: GOLD, backgroundColor: GOLD, tension: .25, yAxisID: 'y1'}
+      ]
+    },
+    options: {maintainAspectRatio: false, scales: {
+      y: {beginAtZero: true, title: {display: true, text: 'Sessions'}, ticks: {precision: 0}},
+      y1: {beginAtZero: true, position: 'right', grid: {drawOnChartArea: false}, title: {display: true, text: 'Hours'}}
+    }}
+  });
+})();
+</script>
+{% endblock %}

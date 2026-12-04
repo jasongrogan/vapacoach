@@ -140,3 +140,54 @@ class DashboardTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r['Content-Type'], 'text/csv')
         self.assertIn('coach1', r.content.decode())
+
+    def test_dashboard_new_context_and_charts(self):
+        import json
+        self.client.login(username='boss', password='pw12345!')
+        r = self.client.get('/members/dashboard/')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.context['active_coaches'], 1)
+        self.assertEqual(r.context['avg_attendees'], 4.0)
+        self.assertEqual(r.context['avg_minutes'], 90)
+        charts = json.loads(json.dumps(r.context['charts']))
+        self.assertEqual(set(charts), {'months', 'types', 'coaches', 'skills'})
+        self.assertEqual(charts['months']['labels'], ['2026-12'])
+        self.assertEqual(charts['coaches']['labels'], ['coach1'])
+        html = r.content.decode()
+        self.assertIn('id="chart-data"', html)
+        self.assertIn('id="chart-months"', html)
+        self.assertIn('coaching/chart.umd.min.js', html)
+        self.assertIn('/members/dashboard/coach/coach1/', html)
+
+    def test_dashboard_empty_range_zero_averages(self):
+        self.client.login(username='boss', password='pw12345!')
+        r = self.client.get('/members/dashboard/?from=2027-01-01')
+        self.assertEqual(r.context['avg_attendees'], 0)
+        self.assertEqual(r.context['avg_minutes'], 0)
+        self.assertEqual(r.context['charts']['months']['labels'], [])
+
+    def test_coach_detail(self):
+        self.client.login(username='boss', password='pw12345!')
+        r = self.client.get('/members/dashboard/coach/coach1/')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.context['total_sessions'], 1)
+        self.assertEqual(len(r.context['recent']), 1)
+        self.assertIn('id="chart-data"', r.content.decode())
+        self.assertEqual(self.client.get('/members/dashboard/coach/nobody/').status_code, 404)
+        r = self.client.get('/members/dashboard/coach/coach1/?from=2027-01-01')
+        self.assertEqual(r.context['total_sessions'], 0)
+
+    def test_coach_detail_gating(self):
+        self.assertEqual(self.client.get('/members/dashboard/coach/coach1/').status_code, 302)
+        self.client.login(username='coach1', password='pw12345!')
+        self.assertEqual(self.client.get('/members/dashboard/coach/coach1/').status_code, 403)
+        self.assertEqual(self.client.get('/members/dashboard/coach/boss/').status_code, 403)
+
+    def test_chart_json_escapes_script_injection(self):
+        evil = User.objects.create_user('x</script><b>', password='pw12345!')
+        CoachingSession.objects.create(
+            coach=evil, client_uuid=uuid.uuid4(), coaching_type='Rifle', skill_level='Beginner',
+            date='2026-12-06T08:00:00Z', duration_minutes=30, attendee_count=1)
+        self.client.login(username='boss', password='pw12345!')
+        html = self.client.get('/members/dashboard/').content.decode()
+        self.assertNotIn('x</script><b>', html)

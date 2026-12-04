@@ -3,3 +3,4 @@ gunicorn
 django-jazzmin
 pillow
 whitenoise
+djangorestframework

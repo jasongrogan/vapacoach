@@ -60,6 +60,9 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'core',
     'files',
+    'rest_framework',
+    'rest_framework.authtoken',
+    'coaching',
 ]
 
 MIDDLEWARE = [
@@ -150,4 +153,20 @@ JAZZMIN_SETTINGS = {
     'welcome_sign': 'VAPA Coach administration',
     'copyright': 'VAPA Inc.',
     'show_ui_builder': False,
+}
+
+# Django REST Framework (VAPA Coach app API) — token auth only, no CORS.
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.TokenAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    'DEFAULT_PARSER_CLASSES': ['rest_framework.parsers.JSONParser'],
+    'DEFAULT_THROTTLE_RATES': {
+        'auth': '5/min',
+        'sessions': '60/min',
+    },
 }

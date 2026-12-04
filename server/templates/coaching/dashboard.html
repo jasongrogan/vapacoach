@@ -1,0 +1,36 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Coaching Dashboard — VAPA Coach{% endblock %}
+{% block content %}
+<style>
+  .bar-row{display:flex;align-items:center;gap:8px;margin:4px 0}
+  .bar-label{width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar{background:#2d6cdf;height:16px;border-radius:2px}
+  .tiles{display:flex;gap:24px;margin:16px 0}
+  .tile{padding:12px 20px;border:1px solid #ccc;border-radius:6px}
+  .tile b{display:block;font-size:1.8em}
+</style>
+<h1>Head of Coaching Dashboard</h1>
+<form method="get">
+  From <input type="date" name="from" value="{{ from }}">
+  To <input type="date" name="to" value="{{ to }}">
+  <button type="submit">Filter</button>
+  <a href="{% url 'coaching_export_csv' %}?from={{ from|urlencode }}&to={{ to|urlencode }}">Export CSV</a>
+</form>
+<div class="tiles">
+  <div class="tile"><b>{{ total_sessions }}</b>Sessions</div>
+  <div class="tile"><b>{{ total_attendees }}</b>Attendees</div>
+  <div class="tile"><b>{{ total_hours }}</b>Coaching hours</div>
+</div>
+<h2>By coach</h2>
+{% for r in by_coach %}
+<div class="bar-row"><span class="bar-label">{{ r.label }}</span>
+  <span class="bar" style="width:{{ r.pct }}%;min-width:2px"></span>
+  <span>{{ r.sessions }} sessions, {{ r.attendees }} attendees, {{ r.hours }} h</span></div>
+{% empty %}<p>No sessions.</p>{% endfor %}
+<h2>By coaching type</h2>
+{% for r in by_type %}
+<div class="bar-row"><span class="bar-label">{{ r.label }}</span>
+  <span class="bar" style="width:{{ r.pct }}%;min-width:2px"></span>
+  <span>{{ r.sessions }} sessions, {{ r.attendees }} attendees, {{ r.hours }} h</span></div>
+{% empty %}<p>No sessions.</p>{% endfor %}
+{% endblock %}
